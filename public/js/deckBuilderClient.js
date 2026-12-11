@@ -37,19 +37,20 @@ function addCard(source, id, maxCount) {
   const card = cards.find((c) => c.id == id);
   if (!card) return;
   if (card.type === "Rune" || card.type.includes("Token")) source = "extra";
+  if (card.type === "Quest") source = "commander";
   if (card.type === "Treasure Artifact") source = "sideboard";
 
   const deckCard = deck.find((c) => c.id == id && c.source == source);
   const totalDeckCopies = deck
-    .filter((c) => c.id == id)
+    .filter((c) => c.id == id && (c.source != 'extra' || c.type == 'Rune' || c.type.includes('Token')))
     .reduce((sum, c) => sum + (c.deckCopies ?? 0), 0);
 
   let countToAdd = 1;
   const totalCopiesAtSource = deckCard?.deckCopies ?? 0;
 
-  if (source === "commander" && (card.rarity !== "Legendary" || !card.type.includes("Creature"))) return;
+  if (source === "commander" && (card.rarity !== "Legendary" || (!card.type.includes("Creature") && !card.type.includes("Quest")))) return;
 
-  if (totalDeckCopies >= card.copies) return;
+  if (source !== "extra" && totalDeckCopies >= card.copies) return;
 
   if (maxCount && (source === "list" || card.type === "Rune")) {
     countToAdd = card.copies - totalDeckCopies;
@@ -96,7 +97,8 @@ function addCard(source, id, maxCount) {
   if (card.related != "") {
     const relatedCards = card.related.split("/");
     for (let relatedCard of relatedCards) {
-      addCard("extra", relatedCard);
+      const fabled = cards.find((c) => c.id == relatedCard).status == "fabled";
+      addCard(fabled ? "list" : "extra", relatedCard, fabled);
     }
   }
 }
@@ -125,7 +127,7 @@ function removeCard(source, id, maxCount) {
 
         const deckCards = deck.filter(card => card.id === curr_card.id)
         const totalDeckCopies = deck
-          .filter((c) => c.id == curr_card.id)
+          .filter((c) => c.id == curr_card.id && (c.source != 'extra' || c.type == 'Rune' || c.type.includes('Token')))
           .reduce((sum, c) => sum + (c.deckCopies ?? 0), 0);
 
         if (totalDeckCopies > 1) removeCard(deckCards[deckCards.length-1].source, curr_card.id);
@@ -149,11 +151,19 @@ function removeCard(source, id, maxCount) {
   flashCardAnimation(`[data-id="${String(id)}"]`);
   flashCardAnimation(`.decklistCard[data-id="${id}"]`);
 
-  if (removed && card.related != "") {
+  if (card.status == 'fabled') {
+    const parentCards = cards.filter(c => c.related.includes(card.id));
+
+    for (const parent of parentCards) {
+      removeCard("list", parent.id, true);
+    }
+  }
+  else if (removed && card.related != "") {
     const relatedCards = card.related.split("/");
     for (let relatedCard of relatedCards) {
+      const fabled = cards.find(c => c.id == relatedCard).status == 'fabled';
       if (deck.filter((c) => c.related.includes(relatedCard)).length == 0) {
-        removeCard("extra", relatedCard, true);
+        removeCard(fabled ? "list" : "extra", relatedCard, true);
       }
     }
   }
@@ -265,7 +275,7 @@ function renderCardList(filteredCards) {
   cardList.innerHTML = filteredCards
     .map((card) => {
       const totalDeckCopies = deck
-        .filter((c) => c.id == card.id)
+        .filter((c) => c.id == card.id && (c.source != 'extra' || c.type == 'Rune' || c.type.includes('Token')))
         .reduce((sum, c) => sum + (c.deckCopies ?? 0), 0);
       const disabled = totalDeckCopies >= card.copies ? "disabled" : "";
       return `
@@ -788,7 +798,7 @@ function filterCardListCards() {
       .join(" ")
       .toLowerCase();
 
-    if (card.status == "unaddable") {
+    if (["unaddable", "fabled"].includes(card.status)) {
       return false;
     }
 
@@ -1123,7 +1133,7 @@ function updateSelection(id) {
   const card = cards.find((c) => c.id == id);
   if (!card) return;
 
-  const deckVersions = deck.filter((c) => c.id == id);
+  const deckVersions = deck.filter((c) => c.id == id && (c.source != 'extra' || c.type == 'Rune' || c.type.includes('Token')));
   const totalDeckCopies = deckVersions.reduce(
     (sum, c) => sum + (c.deckCopies ?? 0),
     0,
