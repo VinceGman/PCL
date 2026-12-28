@@ -1,2 +1,4 @@
 # PCL
-PCL is a TCG hosted digitally and played through Tabletop Simulator.
+PCL is a competitive card game that pushes deck building creativity to its limits.
+
+Play & Support: https://discord.gg/jWPXc6Xcfu
