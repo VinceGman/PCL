@@ -280,7 +280,7 @@ function renderCardList(filteredCards) {
       const disabled = totalDeckCopies >= card.copies ? "disabled" : "";
       return `
         <div class="card ${disabled}" draggable="true" data-id="${card.id}">
-          <img src="${card.image}" />
+          <img src="${card.image}" loading="lazy" decoding="async" />
         </div>
       `;
     })
