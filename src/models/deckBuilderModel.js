@@ -1,6 +1,7 @@
 const csv = require("../libraries/csv");
 const fs = require("fs");
 const path = require("path");
+const version = require('../../package.json').version;
 
 class CardModel {
   constructor() {
@@ -164,7 +165,7 @@ class CardModel {
           id: +card.id,
           cmc: +card.cmc,
           copies: +card.copies,
-          image: `https://raw.githubusercontent.com/VinceGman/PCL/refs/heads/main/Cards/${card.id}.jpg`,
+          image: `https://pcl.cards/Cards/${card.id}.jpg?v=${version}`,
           metadata: card.metadata
             ? card.metadata + matchedKeywords
             : matchedKeywords,

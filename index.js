@@ -65,6 +65,7 @@ app.use("/ranktracker", rankTrackerRoutes);
 
 // Serve static files from the 'public' directory
 app.use(express.static("public"));
+app.use('/Cards', express.static('Cards'));
 
 const server = app.listen(port, () => {
   console.log(`Server running on port: ${port}`);
