@@ -1,6 +1,6 @@
 {
   "name": "pcl",
-  "version": "1.0.0",
+  "version": "3.0.0",
   "description": "PCL is a TCG hosted digitally and played through Tabletop Simulator.",
   "homepage": "https://github.com/VinceGman/PCL#readme",
   "bugs": {
