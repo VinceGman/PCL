@@ -1,0 +1,35 @@
+
+name: Automatic Patch Version
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+
+jobs:
+  bump-version:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Increment patch version
+        run: |
+          npm version patch --no-git-tag-version
+
+      - name: Commit version update
+        run: |
+          git add package.json package-lock.json
+          git commit -m "chore: increment patch version" || exit 0
+          git push
