@@ -165,7 +165,7 @@ class CardModel {
           id: +card.id,
           cmc: +card.cmc,
           copies: +card.copies,
-          image: `https://pcl.cards/card/${card.id}.jpg?v=${version}`,
+          image: `/card/${card.id}.jpg?v=${version}`,
           metadata: card.metadata
             ? card.metadata + matchedKeywords
             : matchedKeywords,
