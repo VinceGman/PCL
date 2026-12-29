@@ -57,15 +57,17 @@ app.set("view engine", "ejs");
 // Use bodyParser middleware to parse request bodies to JSON
 app.use(bodyParser.json());
 
+// Serve static files from the 'public' directory
+app.use(express.static("public"));
+app.use('/', express.static('cards'));
+app.use('/', express.static('assets'));
+
 // Define routes for specific paths
 app.use("/", deckBuilderRoutes);
 app.use("/deckbuilder", deckBuilderRoutes);
+app.use("/deck-builder", deckBuilderRoutes);
 app.use("/mangochess", mangoChessRoutes);
 app.use("/ranktracker", rankTrackerRoutes);
-
-// Serve static files from the 'public' directory
-app.use(express.static("public"));
-app.use('/Cards', express.static('Cards'));
 
 const server = app.listen(port, () => {
   console.log(`Server running on port: ${port}`);
