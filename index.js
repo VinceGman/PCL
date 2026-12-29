@@ -58,9 +58,9 @@ app.set("view engine", "ejs");
 app.use(bodyParser.json());
 
 // Serve static files from the 'public' directory
-app.use(express.static("public"));
-app.use('/', express.static('cards'));
-app.use('/', express.static('assets'));
+app.use(express.static(path.join(__dirname, "public")));
+app.use('/', express.static(path.join(__dirname, "cards")));
+app.use('/', express.static(path.join(__dirname, "assets")));
 
 // Define routes for specific paths
 app.use("/", deckBuilderRoutes);
