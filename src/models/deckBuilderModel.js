@@ -72,7 +72,7 @@ class CardModel {
 
     cards = cards
       .filter((card) =>
-        fs.existsSync(path.join(process.cwd(), "Cards", `${card.id}.jpg`)),
+        fs.existsSync(path.join(process.cwd(), "cards", `${card.id}.jpg`)),
       )
       .map((card) => {
         card.info = card.metadata;
@@ -165,7 +165,7 @@ class CardModel {
           id: +card.id,
           cmc: +card.cmc,
           copies: +card.copies,
-          image: `/card/${card.id}.jpg?v=${version}`,
+          image: `/${card.id}.jpg?v=${version}`,
           metadata: card.metadata
             ? card.metadata + matchedKeywords
             : matchedKeywords,
