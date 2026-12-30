@@ -249,14 +249,18 @@ document.querySelector(".import-deck-btn").addEventListener("click", (e) => {
   deck.sort((a, b) => {
     return sourceOrder.indexOf(a.source) - sourceOrder.indexOf(b.source);
   });
+  
+  const import_code = {
+    version: window.version,
+    deck: deck.map((card) => ({
+      id: card.id,
+      name: card.name,
+      type: card.type,
+      rarity: card.rarity,
+      copies: card.deckCopies,
+    }))
+  };
 
-  const import_code = deck.map((card) => ({
-    id: card.id,
-    name: card.name,
-    type: card.type,
-    rarity: card.rarity,
-    copies: card.deckCopies,
-  }));
 
   navigator.clipboard
     .writeText(JSON.stringify(import_code))
